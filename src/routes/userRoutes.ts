@@ -133,17 +133,6 @@ router.post('/login', async (req: Request, res: Response) => {
       });
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (
-      typeof email !== 'string' ||
-      !emailRegex.test(email.trim())
-    ) {
-      return res.status(400).json({
-        message: 'Invalid email address',
-      });
-    }
-
     const user = await User.findOne({
       email: email.trim().toLowerCase(),
     }).select('+password');
@@ -169,7 +158,7 @@ router.post('/login', async (req: Request, res: Response) => {
       console.error('JWT_SECRET is not defined');
 
       return res.status(500).json({
-        message: 'Server configuration error',
+        message: 'Something went wrong',
       });
     }
 
@@ -200,7 +189,7 @@ router.post('/login', async (req: Request, res: Response) => {
     console.error('Login error:', error);
 
     return res.status(500).json({
-      message: 'Internal server error',
+      message: 'Something went wrong',
     });
   }
 });
