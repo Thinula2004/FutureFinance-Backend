@@ -194,4 +194,79 @@ router.post('/login', async (req: Request, res: Response) => {
   }
 });
 
+router.get('/profile', async (req: Request, res: Response) => {
+  try {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader) {
+      return res.status(401).json({
+        message: 'Authorization header is missing',
+      });
+    }
+
+    if (!authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({
+        message: 'Invalid authorization format',
+      });
+    }
+
+    const token = authHeader.split(' ')[1];
+
+    if (!token) {
+      return res.status(401).json({
+        message: 'Access token is missing',
+      });
+    }
+
+    if (!process.env.JWT_SECRET) {
+      console.error('JWT_SECRET is not defined');
+
+      return res.status(500).json({
+        message: 'Something went wrong',
+      });
+    }
+
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    ) as {
+      userId: string;
+    };
+
+    const user = await User.findById(decoded.userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found',
+      });
+    }
+
+    return res.status(200).json({
+      message: 'Profile retrieved successfully',
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        gender: user.gender,
+        dob: user.dob,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      },
+    });
+
+  } catch (error) {
+    console.error('Profile error:', error);
+
+    if (error instanceof jwt.JsonWebTokenError) {
+      return res.status(400).json({
+        message: 'Invalid or unauthorized token',
+      });
+    }
+
+    return res.status(500).json({
+      message: 'Something went wrong',
+    });
+  }
+});
+
 export default router;
