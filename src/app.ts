@@ -4,6 +4,8 @@ import cors from "cors";
 import swaggerUi from "swagger-ui-express";
 import swaggerJsdoc from "swagger-jsdoc";
 
+import userRoutes from './routes/userRoutes.js';
+
 const app: Express = express();
 
 app.use(cors());
@@ -28,5 +30,6 @@ app.use(
     swaggerUi.serve,
     swaggerUi.setup(swaggerSpec)
 );
+app.use('/api/users', userRoutes);
 
 export default app;
