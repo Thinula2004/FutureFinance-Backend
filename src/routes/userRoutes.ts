@@ -122,10 +122,10 @@ router.post('/register', async (req: Request, res: Response) => {
 });
 
 router.post('/login', async (req: Request, res: Response) => {
-  console.log(`/login running` )
-
+  
   try {
     const { email, password } = req.body;
+    console.log(`/login running with email: ${email} and password: ${password}` )
 
     if (!email || !password) {
       return res.status(400).json({
